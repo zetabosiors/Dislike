@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#E02871" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dislike" />
+  
+  <!-- Íconos para navegador (Favicon), iOS y PWA -->
+  <link id="faviconLink" rel="icon" type="image/png" href="icon.png" />
+  <link id="shortcutIconLink" rel="shortcut icon" type="image/png" href="icon.png" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="icon.png" />
+  <link id="pwaManifestLink" rel="manifest" />
+  
+  <title>Dislike</title>
+
+  <!-- Google Fonts: Outfit + Plus Jakarta Sans + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* ============================================================
+       BASE Y ESTABILIDAD DE LAYOUT
+       ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #101014;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Marco móvil: 100% pantalla en celular, centrado elegante en escritorio */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #f6dcf0;
+    }
+
+    @media (min-width: 480px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: radial-gradient(circle at top, #1f1b26 0%, #0d0c11 100%);
+      }
+      .app-shell {
+        width: 100%;
+        max-width: 430px;
+        height: 100dvh;
+        max-height: 860px;
+        border-radius: 36px;
+        box-shadow: 0 28px 75px rgba(0, 0, 0, 0.65), 0 0 0 8px #1e1e24;
+      }
+    }
+
+    /* ============================================================
+       CAPA DIRECTA POR ENCIMA DEL INICIO (transicion.webm)
+       ============================================================ */
+    .intro-webm-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 90;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.35s ease;
+      background: transparent;
+    }
+
+    .intro-webm-overlay.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    /* ============================================================
+       FONDO PASTEL ANIMADO EN BUCLE + TEXTURA GRANULADA
+       ============================================================ */
+    .custom-bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .custom-bg-video.is-ready {
+      opacity: 1;
+    }
+
+    .animated-bg {
+      position: absolute;
+      inset: -15%;
+      width: 130%;
+      height: 130%;
+      background: linear-gradient(155deg, #d7b2ff 0%, #f5c3ea 48%, #ffe5be 100%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(56px);
+      will-change: transform;
+    }
+
+    .blob-violet {
+      width: 72%;
+      height: 54%;
+      top: -10%;
+      left: -16%;
+      background: radial-gradient(circle, #b982ff 0%, #cda0ff 50%, transparent 76%);
+      opacity: 0.9;
+      animation: driftViolet 16s ease-in-out infinite alternate;
+    }
+
+    .blob-blue {
+      width: 68%;
+      height: 50%;
+      top: -12%;
+      right: -16%;
+      background: radial-gradient(circle, #89b8ff 0%, #b4d0ff 50%, transparent 76%);
+      opacity: 0.88;
+      animation: driftBlue 18s ease-in-out infinite alternate;
+    }
+
+    .blob-pink {
+      width: 86%;
+      height: 60%;
+      top: 20%;
+      left: 7%;
+      background: radial-gradient(circle, #f79de2 0%, #f7bee9 52%, transparent 76%);
+      opacity: 0.86;
+      animation: driftPink 14s ease-in-out infinite alternate;
+    }
+
+    .blob-peach {
+      width: 84%;
+      height: 56%;
+      bottom: -14%;
+      right: -14%;
+      background: radial-gradient(circle, #ffe09e 0%, #ffd8b0 50%, transparent 76%);
+      opacity: 0.94;
+      animation: driftPeach 17s ease-in-out infinite alternate;
+    }
+
+    @keyframes driftViolet {
+      0%   { transform: translate(0%, 0%) scale(1); }
+      100% { transform: translate(6%, 8%) scale(1.06); }
+    }
+
+    @keyframes driftBlue {
+      0%   { transform: translate(0%, 0%) scale(1); }
+      100% { transform: translate(-7%, 6%) scale(1.05); }
+    }
+
+    @keyframes driftPink {
+      0%   { transform: translate(0%, 0%) scale(1); }
+      100% { transform: translate(-4%, -5%) scale(1.04); }
+    }
+
+    @keyframes driftPeach {
+      0%   { transform: translate(0%, 0%) scale(1); }
+      100% { transform: translate(-6%, -7%) scale(1.06); }
+    }
+
+    /* Capa de textura granulada sutil */
+    .grain-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.12;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 160px 160px;
+    }
+
+    /* ============================================================
+       PANTALLAS Y TRANSICIONES
+       ============================================================ */
+    .screen {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+
+    .screen-hidden-right {
+      transform: translateX(100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .screen-hidden-left {
+      transform: translateX(-20%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Home: centrado vertical y horizontal estricto */
+    .home-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    /* Logo Dislike centrado con Flexbox */
+    .dislike-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      margin: 0 auto;
+      flex-shrink: 0;
+    }
+
+    .custom-logo-img {
+      display: none;
+      width: 268px;
+      max-width: 78%;
+      height: auto;
+      object-fit: contain;
+      margin: 0 auto;
+    }
+
+    /* Botón de regalo esquina superior derecha */
+    .rewards-trigger {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 10;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .rewards-trigger:hover {
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .rewards-trigger:active {
+      transform: scale(0.92);
+    }
+
+    /* Contenedor de altura fija obligatoria para el subtítulo rotativo */
+    .subtitle-box {
+      margin-top: 14px;
+      height: 82px;
+      width: 100%;
+      max-width: 310px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .subtitle-text {
+      margin: 0;
+      max-width: 310px;
+      color: #6B2142;
+      font-size: 15.5px;
+      line-height: 1.35;
+      font-weight: 500;
+      text-align: center;
+      text-wrap: balance;
+      transition: opacity 0.4s ease;
+      opacity: 1;
+    }
+
+    /* Botón UNIRSE */
+    .btn-unirse {
+      margin-top: 64px;
+      width: 240px;
+      height: 60px;
+      background-color: #E2276E;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 18px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(224, 40, 113, 0.32);
+      transition: transform 0.14s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-unirse:hover {
+      background-color: #c92063;
+    }
+
+    .btn-unirse:active {
+      transform: scale(0.97);
+      box-shadow: 0 5px 14px rgba(224, 40, 113, 0.28);
+    }
+
+    /* Enlace Términos y Condiciones */
+    .terms-link {
+      margin-top: 18px;
+      background: transparent;
+      border: none;
+      padding: 6px 10px;
+      color: #C92A6D;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .terms-link:hover {
+      text-decoration: underline;
+    }
+
+    .terms-link:active {
+      opacity: 0.7;
+    }
+
+    /* ============================================================
+       PANTALLA 2: RECOMPENSAS
+       ============================================================ */
+    .rewards-screen {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rewards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 16px 16px 28px;
+    }
+
+    .merch-card {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(107, 33, 66, 0.06);
+    }
+
+    /* Scrollbar sutil */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(224, 40, 113, 0.28);
+      border-radius: 999px;
+    }
+
+    /* Animación de modales */
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.93) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal {
+      animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Visor de zoom para imágenes de recompensas */
+    #zoomViewport {
+      touch-action: none;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+    #zoomViewport.is-zoomed {
+      cursor: grab;
+    }
+    #zoomViewport.is-zoomed:active {
+      cursor: grabbing;
+    }
+    #zoomStage {
+      transform-origin: center center;
+      will-change: transform;
+    }
+    #zoomStage.smooth-reset {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Overlay de bloqueo simulado */
+    #lockOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: #000000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    #lockOverlay.hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Contenedor principal móvil -->
+  <main class="app-shell">
+
+    <!-- Video WebM con canal alfa directo por encima del inicio durante 2 segundos -->
+    <video
+      id="introWebmOverlay"
+      src="transicion.webm"
+      class="intro-webm-overlay"
+      autoplay
+      muted
+      playsinline
+      preload="auto"
+      aria-hidden="true"
+    ></video>
+
+    <!-- Video de fondo propio (exportado desde After Effects en MP4 o WebM) -->
+    <video id="customBgVideo" class="custom-bg-video" autoplay loop muted playsinline preload="auto" aria-hidden="true"></video>
+
+    <!-- Fondo animado pastel en bucle (respaldo automático si no cargaste tu MP4) -->
+    <div id="fallbackAnimatedBg" class="animated-bg" aria-hidden="true">
+      <div class="blob blob-violet"></div>
+      <div class="blob blob-blue"></div>
+      <div class="blob blob-pink"></div>
+      <div class="blob blob-peach"></div>
+    </div>
+
+    <!-- Textura granulada -->
+    <div id="fallbackGrainOverlay" class="grain-overlay" aria-hidden="true"></div>
+
+    <!-- ============================================================
+         PANTALLA 1: HOME
+         ============================================================ -->
+    <section id="homeScreen" class="screen home-screen">
+
+      <!-- Ícono regalo esquina superior derecha (Recompensas) -->
+      <button id="openRewardsBtn" class="rewards-trigger" aria-label="Abrir recompensas">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E02871" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="8" width="18" height="4" rx="1" fill="#E02871" fill-opacity="0.18"/>
+          <path d="M12 8v13"/>
+          <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
+          <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>
+        </svg>
+      </button>
+
+      <!-- Logo "Dislike" centrado -->
+      <div class="dislike-logo" aria-label="Dislike">
+        <img id="customLogoImg" class="custom-logo-img" alt="Dislike" />
+
+        <svg id="fallbackLogoSvg" viewBox="0 0 364 96" width="268" height="71" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dislike">
+          <path d="M 4 8 H 46 C 72 8 88 23 88 48 C 88 73 72 88 46 88 H 4 Z" fill="#E2276E" />
+          <g fill="#FFFFFF">
+            <rect x="20" y="31" width="11" height="27" rx="5.5" transform="rotate(-14 25.5 44.5)" />
+            <path d="M 32 30.5 C 32 27.5 34.5 25 37.5 25 H 58.5 C 61.5 25 64 27.5 64 30.5 C 64 33.5 61.5 36 58.5 36 H 44.5 L 50.5 61 L 56.5 59.5 L 47.5 76 L 34 64.5 L 40 63 L 32.3 32 C 32.1 31.5 32 31 32 30.5 Z" />
+            <rect x="48" y="37.5" width="18" height="7.5" rx="3.75" />
+            <rect x="49.5" y="46.5" width="18" height="7.5" rx="3.75" />
+            <rect x="51" y="55.5" width="17" height="7.5" rx="3.75" />
+          </g>
+          <g fill="#181818">
+            <circle cx="111" cy="20" r="9.5" />
+            <rect x="102" y="35" width="18" height="53" rx="6" />
+            <path d="M 176 47 C 173 39 164 34 152 34 C 138 34 128 41 128 51 C 128 60 135 64 148 66.5 C 157 68 160 70 160 73.5 C 160 77 156 79 150 79 C 143 79 138 76 135 71 C 133.5 68.5 130 68 128 70 L 124 74 C 122 76 122 79 124 81 C 130 87 139 90 151 90 C 167 90 178 82 178 71.5 C 178 61.5 170 57.5 156 55 C 147 53.5 145 52 145 49 C 145 46 148 44.5 153 44.5 C 159 44.5 163 47 165.5 51 C 167 53.5 170.5 54 172.5 52 L 175.5 49.5 C 177 48.5 177 47.8 176 47 Z" />
+            <rect x="187" y="10" width="18" height="78" rx="6" />
+            <circle cx="224" cy="20" r="9.5" />
+            <rect x="215" y="35" width="18" height="53" rx="6" />
+            <path d="M 244 10 H 258 C 260.5 10 262 11.5 262 14 V 53 L 280 36.5 C 281.5 35.2 283.5 35 285.5 35 H 297 C 300 35 301.2 38.5 299 40.5 L 278.5 58.5 L 301 83 C 303 85.2 301.5 88 298.5 88 H 285.5 C 283.5 88 281.8 87.2 280.5 85.8 L 262 64.5 V 84 C 262 86.5 260.5 88 258 88 H 244 C 241.5 88 240 86.5 240 84 V 14 C 240 11.5 241.5 10 244 10 Z" />
+            <path d="M 332 34 C 314 34 302 46 302 62 C 302 78.5 314 90 333 90 C 345 90 354 85.5 359 78.5 C 360.5 76.5 360 73.5 358 72 L 352 67.5 C 350 66 347.5 66.5 346 68.5 C 343 72.5 339 75 333 75 C 325 75 320 70.5 319 64.5 H 356 C 358.8 64.5 361 62.5 361 59.5 C 361 44 349 34 332 34 Z M 319.5 54 C 320.8 48.2 325.5 45 332 45 C 338.5 45 343 48.2 344.2 54 H 319.5 Z" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Subtítulo rotativo con altura fija (82px) y renglones simétricos -->
+      <div class="subtitle-box">
+        <p id="rotatingSubtitle" class="subtitle-text">
+          Tu salud mental es nuestro<br>mejor negocio :)
+        </p>
+      </div>
+
+      <!-- Botón principal UNIRSE -->
+      <button id="joinBtn" class="btn-unirse">UNIRSE</button>
+
+      <!-- Enlace Términos y Condiciones -->
+      <button id="openTermsBtn" class="terms-link">
+        Acepta los Terminos y Condiciones
+      </button>
+    </section>
+
+    <!-- ============================================================
+         PANTALLA 2: RECOMPENSAS
+         ============================================================ -->
+    <section id="rewardsScreen" class="screen rewards-screen screen-hidden-right">
+      <!-- Encabezado fijo -->
+      <header class="flex items-center justify-between px-4 py-3.5 bg-white/55 backdrop-blur-md border-b border-white/60 shrink-0">
+        <button
+          id="backToHomeBtn"
+          aria-label="Volver al Home"
+          class="w-10 h-10 flex items-center justify-center rounded-xl text-[#6B2142] text-xl font-bold hover:bg-white/60 active:scale-90 transition-all"
+        >
+          &larr;
+        </button>
+
+        <h1 id="rewardsTitle" class="text-lg font-extrabold text-[#0D0D0D] tracking-tight cursor-pointer">Recompensas</h1>
+
+        <!-- Píldora de puntos (tocable para ver descripción) -->
+        <button
+          type="button"
+          id="pointsInfoBtn"
+          aria-label="Información sobre tus puntos"
+          class="flex items-center gap-1.5 bg-[#E02871] hover:bg-[#c92063] active:scale-95 text-white text-xs font-extrabold px-3 py-1.5 rounded-full shadow-sm cursor-pointer transition-all"
+        >
+          <span id="pointsDisplay">500</span> pts
+          <span class="w-3.5 h-3.5 rounded-full bg-white/25 text-[10px] flex items-center justify-center font-bold">?</span>
+        </button>
+      </header>
+
+      <!-- Grilla scrolleable de 2 columnas -->
+      <div class="flex-1 overflow-y-auto custom-scroll">
+        <div id="merchGrid" class="rewards-grid">
+          <!-- Renderizado dinámico de las 9 recompensas -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         BANNER DE INSTALACIÓN AL ESCANEAR QR (?instalar=1)
+         ============================================================ -->
+    <div id="installQrBanner" class="hidden fixed inset-x-4 bottom-5 z-50 animate-modal bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl p-4 border border-pink-100">
+      <div class="flex items-center gap-3">
+        <img src="icon.png" alt="Dislike" class="w-12 h-12 rounded-2xl object-cover shrink-0 shadow-sm" />
+        <div class="flex-1 min-w-0">
+          <h3 class="font-extrabold text-sm text-[#0D0D0D]">Instalar Dislike</h3>
+          <p id="installQrDesc" class="text-xs text-gray-600 leading-snug">
+            Agregá la app a tu pantalla de inicio
+          </p>
+        </div>
+        <button
+          id="closeInstallBannerBtn"
+          aria-label="Cerrar aviso"
+          class="w-7 h-7 rounded-full text-gray-400 hover:bg-gray-100 font-bold text-base flex items-center justify-center shrink-0"
+        >
+          &times;
+        </button>
+      </div>
+      <button
+        id="triggerInstallBtn"
+        class="mt-3 w-full py-2.5 bg-[#E02871] hover:bg-[#c92063] active:scale-[0.98] text-white font-extrabold text-xs uppercase tracking-wide rounded-xl shadow-md transition-all"
+      >
+        Instalar App ahora
+      </button>
+    </div>
+
+    <!-- ============================================================
+         MODAL 1: TÉRMINOS Y CONDICIONES
+         ============================================================ -->
+    <div id="termsModal" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-xs flex items-center justify-center p-5">
+      <div class="animate-modal bg-white/95 w-full max-w-[360px] max-h-[80dvh] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-white">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-pink-100">
+          <h2 class="font-extrabold text-lg text-[#0D0D0D]">Términos y Condiciones</h2>
+          <button id="closeTermsX" aria-label="Cerrar" class="w-8 h-8 flex items-center justify-center rounded-full text-gray-500 hover:bg-pink-50 hover:text-[#E02871] transition-colors text-lg font-bold">
+            &times;
+          </button>
+        </div>
+
+        <div class="p-5 overflow-y-auto custom-scroll text-sm text-gray-700 space-y-3.5 leading-relaxed">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#E02871]">
+            Vigente desde tu último scroll infinito
+          </p>
+          <p>
+            Al tocar <strong>UNIRSE</strong>, aceptás que tu atención vale demasiado como para seguir regalándosela a algoritmos diseñados para que mires la pantalla a las 3 de la mañana.
+          </p>
+          <div>
+            <h3 class="font-bold text-[#0D0D0D] mb-1">1. Cláusula de "5 minutitos más"</h3>
+            <p>
+              El usuario declara haber dicho "solo entro 5 segundos" y haber salido 42 minutos después sin recordar qué estaba buscando.
+            </p>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#0D0D0D] mb-1">2. Monetización de la dopamina</h3>
+            <p>
+              A diferencia de tus redes favoritas, Dislike no te premia por quedarte pegado a la pantalla, sino por apagarla y volver a la vida real.
+            </p>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#0D0D0D] mb-1">3. Puntos y Recompensas</h3>
+            <p>
+              Los puntos acumulados pueden canjearse por merch oficial en la sección de Recompensas. No se aceptan devoluciones en forma de likes.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-4 border-t border-pink-100 bg-pink-50/40">
+          <button
+            id="closeTermsBtn"
+            class="w-full py-3 bg-[#E02871] hover:bg-[#c92063] active:scale-[0.98] text-white font-bold text-sm rounded-2xl shadow-md transition-all"
+          >
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL 2: CONFIRMACIÓN DE CANJE ("¿Deseas canjear?")
+         ============================================================ -->
+    <div id="redeemModal" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-xs flex items-center justify-center p-5">
+      <div class="animate-modal bg-white w-full max-w-[330px] rounded-3xl shadow-2xl p-6 text-center border border-white">
+        <div id="redeemIconWrap" class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-pink-50 flex items-center justify-center text-[#E02871]">
+          <!-- Ícono o miniatura dinámica -->
+        </div>
+
+        <!-- Vista de confirmación -->
+        <div id="redeemConfirmView">
+          <h2 class="font-extrabold text-xl text-[#0D0D0D] mb-1">¿Deseas canjear?</h2>
+          <p id="redeemProductText" class="text-sm text-gray-600 font-medium mb-1"></p>
+          <p id="redeemCostText" class="text-base font-extrabold text-[#E02871] mb-5"></p>
+
+          <div class="flex gap-2.5">
+            <button
+              id="cancelRedeemBtn"
+              class="flex-1 py-3 bg-gray-100 hover:bg-gray-200 active:scale-95 text-gray-700 font-bold text-sm rounded-2xl transition-all"
+            >
+              Cancelar
+            </button>
+            <button
+              id="confirmRedeemBtn"
+              class="flex-1 py-3 bg-[#E02871] hover:bg-[#c92063] active:scale-95 text-white font-bold text-sm rounded-2xl shadow-md transition-all"
+            >
+              Confirmar
+            </button>
+          </div>
+        </div>
+
+        <!-- Vista de resultado dentro del mismo modal -->
+        <div id="redeemResultView" class="hidden">
+          <h2 id="redeemResultTitle" class="font-extrabold text-xl mb-2"></h2>
+          <p id="redeemResultMsg" class="text-sm text-gray-600 mb-4 leading-relaxed"></p>
+          
+          <!-- Botón de descarga directa (solo aparece en Folleto PDF o Wallpaper JPG) -->
+          <a
+            id="redeemDownloadBtn"
+            href="#"
+            download
+            class="hidden w-full py-3 mb-2.5 bg-[#0D0D0D] hover:bg-neutral-800 active:scale-95 text-white font-bold text-sm rounded-2xl shadow-md flex items-center justify-center gap-2 transition-all"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span id="redeemDownloadLabel">Descargar archivo</span>
+          </a>
+
+          <button
+            id="closeRedeemResultBtn"
+            class="w-full py-3 bg-[#E02871] hover:bg-[#c92063] active:scale-95 text-white font-bold text-sm rounded-2xl shadow-md transition-all"
+          >
+            Entendido
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL 3: DESCRIPCIÓN DE PUNTOS (AL TOCAR LA PÍLDORA DE PUNTOS)
+         ============================================================ -->
+    <div id="pointsModal" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-xs flex items-center justify-center p-5">
+      <div class="animate-modal bg-white w-full max-w-[340px] rounded-3xl shadow-2xl p-6 text-center border border-white">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-pink-50 flex items-center justify-center text-[#E02871] font-extrabold text-lg">
+          PTS
+        </div>
+        <h2 class="font-extrabold text-xl text-[#0D0D0D] mb-1">Tus Puntos Dislike</h2>
+        <p class="text-sm font-extrabold text-[#E02871] mb-3">
+          Saldo actual: <span id="pointsModalBalance">500</span> puntos
+        </p>
+        <div class="text-left text-xs text-gray-600 bg-pink-50/60 border border-pink-100 rounded-2xl p-3.5 space-y-2 leading-relaxed mb-5">
+          <p>
+            <strong>¿Cómo se ganan?</strong> Cada minuto que bloqueás tu celular desde el botón <strong>UNIRSE</strong> y dejás de scrollear suma puntos a tu cuenta.
+          </p>
+          <p>
+            <strong>¿Para qué sirven?</strong> Podés canjearlos por productos físicos de la marca o descargar piezas digitales exclusivas como el <strong>Folleto en PDF</strong> y el <strong>Wallpaper</strong>.
+          </p>
+        </div>
+        <button
+          id="closePointsModalBtn"
+          class="w-full py-3 bg-[#E02871] hover:bg-[#c92063] active:scale-95 text-white font-bold text-sm rounded-2xl shadow-md transition-all"
+        >
+          Cerrar
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL 4: VISOR DE ZOOM PARA IMAGEN DE RECOMPENSA
+         ============================================================ -->
+    <div id="imageZoomModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col justify-between p-4">
+      <!-- Barra superior con título y botones de control -->
+      <div class="flex items-center justify-between gap-2 z-10">
+        <div class="min-w-0">
+          <h3 id="zoomItemTitle" class="text-white font-extrabold text-base truncate"></h3>
+          <p id="zoomItemPoints" class="text-pink-300 text-xs font-bold"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="toggleZoomBtn"
+            aria-label="Alternar zoom"
+            class="px-3 h-10 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 transition-all"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line id="zoomPlusVertical" x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
+            </svg>
+            <span id="zoomLevelLabel">1x</span>
+          </button>
+          <button
+            id="closeZoomModalBtn"
+            aria-label="Cerrar vista ampliada"
+            class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white text-2xl font-bold flex items-center justify-center transition-all"
+          >
+            &times;
+          </button>
+        </div>
+      </div>
+
+      <!-- Área táctil de zoom y arrastre -->
+      <div id="zoomViewport" class="relative flex-1 my-3 rounded-3xl flex items-center justify-center">
+        <div id="zoomStage" class="w-full h-full flex items-center justify-center p-2">
+          <!-- Contenido dinámico -->
+        </div>
+      </div>
+
+      <!-- Ayuda táctil + acceso rápido al canje -->
+      <div class="flex flex-col items-center gap-2.5 z-10">
+        <p class="text-[11px] text-white/60 text-center">
+          Pellizcá con dos dedos o tocá dos veces para hacer zoom
+        </p>
+        <button
+          id="zoomRedeemBtn"
+          class="w-full max-w-[340px] py-3 bg-[#E02871] hover:bg-[#c92063] active:scale-95 text-white font-bold text-sm rounded-2xl shadow-lg transition-all"
+        >
+          Canjear
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         CAPA NEGRA DE BLOQUEO SIMULADO (z-index: 9999)
+         ============================================================ -->
+    <div id="lockOverlay" class="hidden" aria-label="Pantalla bloqueada">
+      <div id="lockHint" class="opacity-0 transition-opacity duration-300 flex flex-col items-center gap-3 pointer-events-none px-6 text-center">
+        <div class="relative w-12 h-12 flex items-center justify-center">
+          <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
+            <circle cx="24" cy="24" r="20" stroke="#222" stroke-width="3" fill="none" />
+            <circle id="holdProgress" cx="24" cy="24" r="20" stroke="#666" stroke-width="3" fill="none"
+              stroke-dasharray="125.6" stroke-dashoffset="125.6" stroke-linecap="round" />
+          </svg>
+        </div>
+        <p class="text-[11px] text-neutral-600 font-medium tracking-wide">
+          Mantené presionado 2s o tocá 3 veces rápido para volver
+        </p>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // ============================================================
+    // 1. ARCHIVOS Y RECOMPENSAS PERSONALIZABLES
+    // ============================================================
+    const ARCHIVO_LOGO = 'logo.svg';
+    const ARCHIVO_FONDO_VIDEO = 'fondo.mp4';
+    const ARCHIVO_TRANSICION_WEBM = 'transicion.webm';
+    const DURACION_TRANSICION_MS = 2000;
+    const ARCHIVO_ICONO_APP = 'icon.png';
+
+    const mediaStatusLog = {
+      logo: 'Buscando...',
+      fondo: 'Buscando...',
+      transicionWebm: 'Cargando directo...',
+      iconoApp: 'Generado automáticamente',
+      premios: {}
+    };
+
+    // Control inmediato del video WebM con alfa por encima del inicio
+    (function setupDirectIntroWebm() {
+      const introOverlay = document.getElementById('introWebmOverlay');
+      if (!introOverlay) return;
+
+      let hideScheduled = false;
+      function scheduleHide(delay) {
+        if (hideScheduled) return;
+        hideScheduled = true;
+        setTimeout(() => {
+          introOverlay.classList.add('is-hidden');
+          setTimeout(() => {
+            introOverlay.remove();
+          }, 400);
+        }, delay);
+      }
+
+      if (introOverlay.readyState >= 2) {
+        mediaStatusLog.transicionWebm = `OK (${ARCHIVO_TRANSICION_WEBM})`;
+        introOverlay.play().catch(() => {});
+        scheduleHide(DURACION_TRANSICION_MS);
+      } else {
+        introOverlay.addEventListener('loadeddata', () => {
+          mediaStatusLog.transicionWebm = `OK (${ARCHIVO_TRANSICION_WEBM})`;
+          introOverlay.play().catch(() => {});
+          scheduleHide(DURACION_TRANSICION_MS);
+        }, { once: true });
+
+        introOverlay.addEventListener('error', () => {
+          mediaStatusLog.transicionWebm = `Error: no se encontró ${ARCHIVO_TRANSICION_WEBM}`;
+          introOverlay.remove();
+        }, { once: true });
+
+        setTimeout(() => {
+          if (!hideScheduled) {
+            scheduleHide(DURACION_TRANSICION_MS);
+          }
+        }, 3500);
+      }
+    })();
+
+    // Lista de las 9 recompensas (Folleto y Wallpaper incluyen archivo descargable)
+    const MERCH_ITEMS = [
+      {
+        id: 1,
+        name: 'Gorra',
+        points: 500,
+        image: 'Premio1.jpg',
+        resolvedSrc: null,
+        svg: `<svg class="w-12 h-12 text-[#E02871]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15a8 8 0 0 1 16 0v2H4v-2Z"/><path d="M12 7v4"/><path d="M20 17h2a1 1 0 0 1 0 2H4a2 2 0 0 1-2-2v-1"/></svg>`
+      },
+      {
+        id: 2,
+        name: 'Stickers',
+        points: 150,
+        image: 'Premio2.jpg',
+        resolvedSrc: null,
+        svg: `<svg class="w-12 h-12 text-[#E02871]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M15 3v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>`
+      },
+      {
+        id: 3,
+        name: 'Pines',
+        points: 200,
+        image: 'Premio3.jpg',
+        resolvedSrc: null,
+        svg: `<svg class="w-12 h-12 text-[#E02871]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="m15 9 4-4"/></svg>`
+      },
+      {
+        id: 4,
+        name: 'Totebag',
+        points: 650,
+        image: 'Premio4.jpg',
+        resolvedSrc: null,
+        svg: `<svg class="w-12 h-12 text-[#E02871]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`
+      },
+      {
+        id: 5,
+        name: 'Buzo',
+        points: 10000,
+        image: 'Premio5.jpg',
+        resolvedSrc: null,
+        svg: `<svg class="w-12 h-12 text-[#E02871]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/></svg>`
+      },
+      {
+        id: 6,
+        name: 'Folleto',
+        points: 80,
+        image: 'Premio6.jpg',
+        downloadFile: 'folleto.pdf',
+        downloadFilename: 'Dislike-Folleto.pdf',
+        downloadLabel: 'Descargar Folleto (PDF)',
+        resolvedSrc: null,
+        svg: `<svg class="w-12 h-12 text-[#E02871]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l5-2 6 2 5-2v16l-5 2-6-2-5 2V5Z"/><path d="M9 3v16"/><path d="M15 5v16"/></svg>`
+      },
+      {
+        id: 7,
+        name: 'Libreta',
+        points: 450,
+        image: 'Premio7.jpg',
+        resolvedSrc: null,
+        svg: `<svg class="w-12 h-12 text-[#E02871]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18"/><path d="M13 8h3"/><path d="M13 12h3"/></svg>`
+      },
+      {
+        id: 8,
+        name: 'Lapicera o Lápiz',
+        points: 120,
+        image: 'Premio8.jpg',
+        resolvedSrc: null,
+        svg: `<svg class="w-12 h-12 text-[#E02871]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>`
+      },
+      {
+        id: 9,
+        name: 'Wallpaper para el celular',
+        points: 250,
+        image: 'Premio9.jpg',
+        downloadFile: 'wallpaper.jpg',
+        downloadFilename: 'Dislike-Wallpaper.jpg',
+        downloadLabel: 'Descargar Wallpaper (JPG)',
+        resolvedSrc: null,
+        svg: `<svg class="w-12 h-12 text-[#E02871]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><circle cx="12" cy="18" r="1" fill="currentColor"/><path d="M9 7h6"/></svg>`
+      }
+    ];
+
+    // ============================================================
+    // 2. DETECCIÓN INTELIGENTE DE ARCHIVOS (LOGO, VIDEO Y PREMIOS)
+    // ============================================================
+    function probeSingleImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(src);
+        img.onerror = () => reject(src);
+        img.src = src;
+      });
+    }
+
+    async function loadFirstAvailableImage(candidates) {
+      const uniqueCandidates = Array.from(new Set(candidates.filter(Boolean)));
+      const batchSize = 4;
+      for (let i = 0; i < uniqueCandidates.length; i += batchSize) {
+        const batch = uniqueCandidates.slice(i, i + batchSize);
+        try {
+          const found = await Promise.any(batch.map((src) => probeSingleImage(src)));
+          return found;
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    function buildRewardCandidates(item) {
+      const n = item.id;
+      const exts = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG'];
+      const bases = [
+        item.image,
+        `Premio${n}`,
+        `premio${n}`,
+        `premios${n}`,
+        `Premios${n}`,
+        `premio_${n}`,
+        `premio-${n}`
+      ];
+
+      const list = [];
+      for (const base of bases) {
+        if (!base) continue;
+        if (/\.[a-zA-Z0-9]+$/.test(base)) {
+          list.push(base);
+        } else {
+          for (const ext of exts) {
+            list.push(`${base}.${ext}`);
+          }
+        }
+      }
+      return list;
+    }
+
+    async function initCustomMedia() {
+      const logoCandidates = [
+        ARCHIVO_LOGO,
+        'logo.svg',
+        'logo.png',
+        'logo.webp',
+        'logo.jpg',
+        'Logo.svg',
+        'Logo.png'
+      ];
+      const foundLogo = await loadFirstAvailableImage(logoCandidates);
+      if (foundLogo) {
+        const customLogoImg = document.getElementById('customLogoImg');
+        const fallbackLogoSvg = document.getElementById('fallbackLogoSvg');
+        customLogoImg.src = foundLogo;
+        customLogoImg.style.display = 'block';
+        if (fallbackLogoSvg) fallbackLogoSvg.style.display = 'none';
+        mediaStatusLog.logo = `OK (${foundLogo})`;
+      } else {
+        mediaStatusLog.logo = 'Usando vector de respaldo';
+      }
+
+      const videoEl = document.getElementById('customBgVideo');
+      const fallbackBg = document.getElementById('fallbackAnimatedBg');
+      const fallbackGrain = document.getElementById('fallbackGrainOverlay');
+      if (videoEl && ARCHIVO_FONDO_VIDEO) {
+        videoEl.src = ARCHIVO_FONDO_VIDEO;
+        videoEl.addEventListener('loadeddata', () => {
+          videoEl.classList.add('is-ready');
+          if (fallbackBg) fallbackBg.style.display = 'none';
+          if (fallbackGrain) fallbackGrain.style.display = 'none';
+          mediaStatusLog.fondo = `OK (${ARCHIVO_FONDO_VIDEO})`;
+        }, { once: true });
+        videoEl.addEventListener('error', () => {
+          mediaStatusLog.fondo = 'Usando degradado animado de respaldo';
+        }, { once: true });
+      }
+
+      await Promise.all(MERCH_ITEMS.map(async (item) => {
+        const foundSrc = await loadFirstAvailableImage(buildRewardCandidates(item));
+        if (foundSrc) {
+          item.resolvedSrc = foundSrc;
+          mediaStatusLog.premios[item.id] = `OK (${foundSrc})`;
+          updateCardMedia(item);
+        } else {
+          mediaStatusLog.premios[item.id] = `Respaldo SVG (buscó ${item.image})`;
+        }
+      }));
+    }
+
+    function updateCardMedia(item) {
+      const slot = document.getElementById(`merch-media-${item.id}`);
+      if (!slot || !item.resolvedSrc) return;
+      slot.innerHTML = `
+        <img
+          src="${item.resolvedSrc}"
+          alt="${item.name}"
+          class="w-full h-full object-cover rounded-xl transition-transform duration-300 group-hover:scale-105"
+        />
+      `;
+    }
+
+    // ============================================================
+    // 3. ESTADO DE PUNTOS, DESCUENTO PERSISTENTE Y NAVEGACIÓN
+    // ============================================================
+    const STORAGE_POINTS_KEY = 'dislike_user_points_v1';
+    const STORAGE_UNLOCKED_KEY = 'dislike_unlocked_downloads_v1';
+
+    let userPoints = (() => {
+      const saved = localStorage.getItem(STORAGE_POINTS_KEY);
+      return saved !== null && !Number.isNaN(Number(saved)) ? Number(saved) : 500;
+    })();
+
+    let unlockedDownloads = (() => {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_UNLOCKED_KEY) || '[]');
+      } catch (_) {
+        return [];
+      }
+    })();
+
+    let selectedItem = null;
+
+    const homeScreen = document.getElementById('homeScreen');
+    const rewardsScreen = document.getElementById('rewardsScreen');
+    const pointsDisplay = document.getElementById('pointsDisplay');
+
+    function formatPoints(num) {
+      return num.toLocaleString('es-AR');
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_POINTS_KEY, String(userPoints));
+        localStorage.setItem(STORAGE_UNLOCKED_KEY, JSON.stringify(unlockedDownloads));
+      } catch (_) {}
+    }
+
+    function updatePointsUI() {
+      if (pointsDisplay) {
+        pointsDisplay.textContent = formatPoints(userPoints);
+      }
+      const balanceEl = document.getElementById('pointsModalBalance');
+      if (balanceEl) {
+        balanceEl.textContent = formatPoints(userPoints);
+      }
+    }
+
+    document.getElementById('openRewardsBtn').addEventListener('click', () => {
+      homeScreen.classList.add('screen-hidden-left');
+      rewardsScreen.classList.remove('screen-hidden-right');
+    });
+
+    document.getElementById('backToHomeBtn').addEventListener('click', () => {
+      rewardsScreen.classList.add('screen-hidden-right');
+      homeScreen.classList.remove('screen-hidden-left');
+    });
+
+    // ============================================================
+    // 4. MODAL DE DESCRIPCIÓN DE PUNTOS (AL TOCAR LA PÍLDORA)
+    // ============================================================
+    const pointsModal = document.getElementById('pointsModal');
+
+    document.getElementById('pointsInfoBtn').addEventListener('click', () => {
+      updatePointsUI();
+      pointsModal.classList.remove('hidden');
+    });
+
+    document.getElementById('closePointsModalBtn').addEventListener('click', () => {
+      pointsModal.classList.add('hidden');
+    });
+
+    pointsModal.addEventListener('click', (e) => {
+      if (e.target === pointsModal) pointsModal.classList.add('hidden');
+    });
+
+    // ============================================================
+    // 5. DESCARGA FORZADA DE ARCHIVOS (PDF / JPG)
+    // ============================================================
+    async function triggerFileDownload(fileUrl, downloadName) {
+      try {
+        const response = await fetch(fileUrl);
+        if (!response.ok) throw new Error('No disponible');
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = downloadName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+      } catch (_) {
+        // Respaldo directo si fetch local no está permitido
+        const a = document.createElement('a');
+        a.href = fileUrl;
+        a.download = downloadName;
+        a.target = '_blank';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+    }
+
+    // ============================================================
+    // 6. RENDERIZADO DE GRILLA DE RECOMPENSAS
+    // ============================================================
+    function renderMerch() {
+      const grid = document.getElementById('merchGrid');
+      if (!grid) return;
+
+      grid.innerHTML = MERCH_ITEMS.map((item) => {
+        const isDownloadedUnlocked = item.downloadFile && unlockedDownloads.includes(item.id);
+        return `
+        <article class="merch-card">
+          <div>
+            <button
+              type="button"
+              data-zoom-id="${item.id}"
+              aria-label="Ampliar imagen de ${item.name}"
+              class="group relative w-full aspect-square rounded-2xl bg-gradient-to-br from-pink-50 to-purple-50/70 mb-2.5 overflow-hidden flex items-center justify-center border border-pink-100/80 cursor-zoom-in active:scale-[0.98] transition-transform"
+            >
+              <div id="merch-media-${item.id}" class="w-full h-full flex items-center justify-center">
+                ${item.resolvedSrc
+                  ? `<img src="${item.resolvedSrc}" alt="${item.name}" class="w-full h-full object-cover rounded-xl" />`
+                  : item.svg}
+              </div>
+              <span class="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-white/85 backdrop-blur-xs text-[#6B2142] shadow-xs flex items-center justify-center pointer-events-none">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
+                </svg>
+              </span>
+            </button>
+            <h2 class="font-bold text-[13px] text-[#0D0D0D] leading-snug mb-2.5 line-clamp-2 min-h-[2.3rem] flex items-center justify-center">
+              ${item.name}
+            </h2>
+          </div>
+
+          ${isDownloadedUnlocked
+            ? `<button
+                type="button"
+                data-download-id="${item.id}"
+                class="w-full py-2 px-2 bg-[#0D0D0D] hover:bg-neutral-800 active:scale-95 text-white text-[11.5px] font-bold rounded-xl shadow-sm transition-all leading-tight"
+              >
+                ${item.downloadLabel}
+              </button>`
+            : `<button
+                type="button"
+                data-redeem-id="${item.id}"
+                class="w-full py-2 px-2 bg-[#E02871] hover:bg-[#c92063] active:scale-95 text-white text-[11.5px] font-bold rounded-xl shadow-sm transition-all leading-tight"
+              >
+                Canjear por ${formatPoints(item.points)} puntos
+              </button>`
+          }
+        </article>
+      `}).join('');
+
+      grid.querySelectorAll('[data-redeem-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-redeem-id'));
+          const item = MERCH_ITEMS.find((m) => m.id === id);
+          if (item) openRedeemModal(item);
+        });
+      });
+
+      grid.querySelectorAll('[data-download-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-download-id'));
+          const item = MERCH_ITEMS.find((m) => m.id === id);
+          if (item && item.downloadFile) {
+            triggerFileDownload(item.downloadFile, item.downloadFilename);
+          }
+        });
+      });
+
+      grid.querySelectorAll('[data-zoom-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-zoom-id'));
+          const item = MERCH_ITEMS.find((m) => m.id === id);
+          if (item) openZoomModal(item);
+        });
+      });
+    }
+
+    // ============================================================
+    // 7. MODAL DE TÉRMINOS Y CONDICIONES
+    // ============================================================
+    const termsModal = document.getElementById('termsModal');
+
+    document.getElementById('openTermsBtn').addEventListener('click', () => {
+      termsModal.classList.remove('hidden');
+    });
+
+    function closeTermsModal() {
+      termsModal.classList.add('hidden');
+    }
+
+    document.getElementById('closeTermsX').addEventListener('click', closeTermsModal);
+    document.getElementById('closeTermsBtn').addEventListener('click', closeTermsModal);
+    termsModal.addEventListener('click', (e) => {
+      if (e.target === termsModal) closeTermsModal();
+    });
+
+    // ============================================================
+    // 8. MODAL DE CANJE ("¿Deseas canjear?") + DESCUENTO + DESCARGA
+    // ============================================================
+    const redeemModal = document.getElementById('redeemModal');
+    const redeemIconWrap = document.getElementById('redeemIconWrap');
+    const redeemConfirmView = document.getElementById('redeemConfirmView');
+    const redeemResultView = document.getElementById('redeemResultView');
+    const redeemProductText = document.getElementById('redeemProductText');
+    const redeemCostText = document.getElementById('redeemCostText');
+    const redeemResultTitle = document.getElementById('redeemResultTitle');
+    const redeemResultMsg = document.getElementById('redeemResultMsg');
+    const redeemDownloadBtn = document.getElementById('redeemDownloadBtn');
+    const redeemDownloadLabel = document.getElementById('redeemDownloadLabel');
+
+    function openRedeemModal(item) {
+      selectedItem = item;
+      redeemConfirmView.classList.remove('hidden');
+      redeemResultView.classList.add('hidden');
+      redeemDownloadBtn.classList.add('hidden');
+
+      if (item.resolvedSrc) {
+        redeemIconWrap.innerHTML = `<img src="${item.resolvedSrc}" alt="${item.name}" class="w-full h-full object-cover rounded-2xl" />`;
+      } else {
+        redeemIconWrap.innerHTML = item.svg;
+      }
+
+      redeemProductText.textContent = item.name;
+      redeemCostText.textContent = `${formatPoints(item.points)} puntos`;
+      redeemModal.classList.remove('hidden');
+    }
+
+    function closeRedeemModal() {
+      redeemModal.classList.add('hidden');
+      selectedItem = null;
+    }
+
+    document.getElementById('cancelRedeemBtn').addEventListener('click', closeRedeemModal);
+    document.getElementById('closeRedeemResultBtn').addEventListener('click', closeRedeemModal);
+    redeemModal.addEventListener('click', (e) => {
+      if (e.target === redeemModal) closeRedeemModal();
+    });
+
+    document.getElementById('confirmRedeemBtn').addEventListener('click', () => {
+      if (!selectedItem) return;
+
+      const currentItem = selectedItem;
+      redeemConfirmView.classList.add('hidden');
+      redeemResultView.classList.remove('hidden');
+      redeemDownloadBtn.classList.add('hidden');
+
+      if (userPoints >= currentItem.points) {
+        // Descontar puntos y guardar
+        userPoints -= currentItem.points;
+        if (currentItem.downloadFile && !unlockedDownloads.includes(currentItem.id)) {
+          unlockedDownloads.push(currentItem.id);
+        }
+        saveProgress();
+        updatePointsUI();
+        renderMerch();
+
+        redeemResultTitle.textContent = '¡Canje realizado!';
+        redeemResultTitle.className = 'font-extrabold text-xl text-[#E02871] mb-2';
+        redeemResultMsg.textContent = `Se descontaron ${formatPoints(currentItem.points)} puntos por "${currentItem.name}". Te quedan ${formatPoints(userPoints)} puntos disponibles.`;
+
+        // Si es Folleto (PDF) o Wallpaper (JPG), mostrar botón de descarga directa
+        if (currentItem.downloadFile) {
+          redeemDownloadLabel.textContent = currentItem.downloadLabel;
+          redeemDownloadBtn.href = currentItem.downloadFile;
+          redeemDownloadBtn.setAttribute('download', currentItem.downloadFilename);
+          redeemDownloadBtn.onclick = (e) => {
+            e.preventDefault();
+            triggerFileDownload(currentItem.downloadFile, currentItem.downloadFilename);
+          };
+          redeemDownloadBtn.classList.remove('hidden');
+        }
+      } else {
+        redeemResultTitle.textContent = 'Puntos insuficientes';
+        redeemResultTitle.className = 'font-extrabold text-xl text-[#0D0D0D] mb-2';
+        redeemResultMsg.textContent = `Necesitás ${formatPoints(currentItem.points)} puntos para "${currentItem.name}" y actualmente tenés ${formatPoints(userPoints)}.`;
+      }
+    });
+
+    // ============================================================
+    // 9. VISOR DE ZOOM INTERACTIVO (PELLIZCO Y DOBLE TOQUE)
+    // ============================================================
+    const imageZoomModal = document.getElementById('imageZoomModal');
+    const zoomViewport = document.getElementById('zoomViewport');
+    const zoomStage = document.getElementById('zoomStage');
+    const zoomItemTitle = document.getElementById('zoomItemTitle');
+    const zoomItemPoints = document.getElementById('zoomItemPoints');
+    const zoomLevelLabel = document.getElementById('zoomLevelLabel');
+    const zoomPlusVertical = document.getElementById('zoomPlusVertical');
+    const zoomRedeemBtn = document.getElementById('zoomRedeemBtn');
+
+    let zoomedItem = null;
+    let currentScale = 1;
+    let translateX = 0;
+    let translateY = 0;
+    let startPinchDist = 0;
+    let startScale = 1;
+    let isPanning = false;
+    let panStartX = 0;
+    let panStartY = 0;
+    let lastTapTime = 0;
+
+    function applyZoomTransform(smooth = false) {
+      if (smooth) {
+        zoomStage.classList.add('smooth-reset');
+      } else {
+        zoomStage.classList.remove('smooth-reset');
+      }
+      zoomStage.style.transform = `translate3d(${translateX}px, ${translateY}px, 0) scale(${currentScale})`;
+      zoomLevelLabel.textContent = `${currentScale.toFixed(1).replace('.0', '')}x`;
+      if (currentScale > 1.05) {
+        zoomViewport.classList.add('is-zoomed');
+        if (zoomPlusVertical) zoomPlusVertical.style.display = 'none';
+      } else {
+        zoomViewport.classList.remove('is-zoomed');
+        if (zoomPlusVertical) zoomPlusVertical.style.display = '';
+      }
+    }
+
+    function resetZoom(smooth = true) {
+      currentScale = 1;
+      translateX = 0;
+      translateY = 0;
+      applyZoomTransform(smooth);
+    }
+
+    function openZoomModal(item) {
+      zoomedItem = item;
+      zoomItemTitle.textContent = item.name;
+      zoomItemPoints.textContent = `${formatPoints(item.points)} puntos`;
+      const isUnlocked = item.downloadFile && unlockedDownloads.includes(item.id);
+      zoomRedeemBtn.textContent = isUnlocked
+        ? item.downloadLabel
+        : `Canjear por ${formatPoints(item.points)} puntos`;
+
+      if (item.resolvedSrc) {
+        zoomStage.innerHTML = `<img src="${item.resolvedSrc}" alt="${item.name}" draggable="false" class="max-w-full max-h-full object-contain rounded-2xl shadow-2xl select-none" />`;
+      } else {
+        zoomStage.innerHTML = `<div class="w-56 h-56 rounded-3xl bg-white/95 flex items-center justify-center shadow-2xl p-8">${item.svg.replace('w-12 h-12', 'w-32 h-32')}</div>`;
+      }
+
+      resetZoom(false);
+      imageZoomModal.classList.remove('hidden');
+    }
+
+    function closeZoomModal() {
+      imageZoomModal.classList.add('hidden');
+      zoomedItem = null;
+    }
+
+    document.getElementById('closeZoomModalBtn').addEventListener('click', closeZoomModal);
+
+    document.getElementById('toggleZoomBtn').addEventListener('click', () => {
+      if (currentScale > 1.1) {
+        resetZoom(true);
+      } else {
+        currentScale = 2.2;
+        translateX = 0;
+        translateY = 0;
+        applyZoomTransform(true);
+      }
+    });
+
+    zoomRedeemBtn.addEventListener('click', () => {
+      const target = zoomedItem;
+      closeZoomModal();
+      if (!target) return;
+      if (target.downloadFile && unlockedDownloads.includes(target.id)) {
+        triggerFileDownload(target.downloadFile, target.downloadFilename);
+      } else {
+        openRedeemModal(target);
+      }
+    });
+
+    function getTouchDistance(t1, t2) {
+      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    }
+
+    zoomViewport.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        isPanning = false;
+        startPinchDist = getTouchDistance(e.touches[0], e.touches[1]);
+        startScale = currentScale;
+      } else if (e.touches.length === 1) {
+        const now = Date.now();
+        if (now - lastTapTime < 280) {
+          if (currentScale > 1.1) {
+            resetZoom(true);
+          } else {
+            currentScale = 2.2;
+            translateX = 0;
+            translateY = 0;
+            applyZoomTransform(true);
+          }
+          lastTapTime = 0;
+          return;
+        }
+        lastTapTime = now;
+
+        if (currentScale > 1) {
+          isPanning = true;
+          panStartX = e.touches[0].clientX - translateX;
+          panStartY = e.touches[0].clientY - translateY;
+        }
+      }
+    }, { passive: true });
+
+    zoomViewport.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && startPinchDist > 0) {
+        const dist = getTouchDistance(e.touches[0], e.touches[1]);
+        currentScale = Math.min(4, Math.max(1, startScale * (dist / startPinchDist)));
+        if (currentScale === 1) {
+          translateX = 0;
+          translateY = 0;
+        }
+        applyZoomTransform(false);
+      } else if (e.touches.length === 1 && isPanning && currentScale > 1) {
+        translateX = e.touches[0].clientX - panStartX;
+        translateY = e.touches[0].clientY - panStartY;
+        applyZoomTransform(false);
+      }
+    }, { passive: true });
+
+    zoomViewport.addEventListener('touchend', () => {
+      isPanning = false;
+      if (currentScale <= 1.02) {
+        resetZoom(true);
+      }
+    });
+
+    zoomViewport.addEventListener('dblclick', () => {
+      if (currentScale > 1.1) {
+        resetZoom(true);
+      } else {
+        currentScale = 2.2;
+        translateX = 0;
+        translateY = 0;
+        applyZoomTransform(true);
+      }
+    });
+
+    // ============================================================
+    // 10. BLOQUEO SIMULADO DE PANTALLA (BOTÓN "UNIRSE")
+    // ============================================================
+    const lockOverlay = document.getElementById('lockOverlay');
+    const lockHint = document.getElementById('lockHint');
+    const holdProgress = document.getElementById('holdProgress');
+    let holdTimer = null;
+    let holdStartTime = 0;
+    let hintTimeout = null;
+    let tapCount = 0;
+    let tapResetTimer = null;
+
+    function showLockHint() {
+      lockHint.classList.remove('opacity-0');
+      clearTimeout(hintTimeout);
+      hintTimeout = setTimeout(() => {
+        lockHint.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function unlockScreen() {
+      cancelAnimationFrame(holdTimer);
+      holdTimer = null;
+      holdProgress.style.strokeDashoffset = '125.6';
+      lockOverlay.classList.add('hidden');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.getElementById('joinBtn').addEventListener('click', () => {
+      lockOverlay.classList.remove('hidden');
+      showLockHint();
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    });
+
+    function startHoldUnlock() {
+      showLockHint();
+      holdStartTime = performance.now();
+
+      function tick(now) {
+        const elapsed = now - holdStartTime;
+        const progress = Math.min(1, elapsed / 2000);
+        holdProgress.style.strokeDashoffset = String(125.6 * (1 - progress));
+        if (progress >= 1) {
+          unlockScreen();
+        } else {
+          holdTimer = requestAnimationFrame(tick);
+        }
+      }
+      holdTimer = requestAnimationFrame(tick);
+    }
+
+    function cancelHoldUnlock() {
+      cancelAnimationFrame(holdTimer);
+      holdTimer = null;
+      holdProgress.style.strokeDashoffset = '125.6';
+    }
+
+    lockOverlay.addEventListener('pointerdown', () => {
+      tapCount += 1;
+      clearTimeout(tapResetTimer);
+      if (tapCount >= 3) {
+        tapCount = 0;
+        unlockScreen();
+        return;
+      }
+      tapResetTimer = setTimeout(() => {
+        tapCount = 0;
+      }, 750);
+
+      startHoldUnlock();
+    });
+
+    lockOverlay.addEventListener('pointerup', cancelHoldUnlock);
+    lockOverlay.addEventListener('pointercancel', cancelHoldUnlock);
+
+    // ============================================================
+    // 11. ROTACIÓN DE FRASES CADA 15 SEGUNDOS + DIAGNÓSTICO OCULTO
+    // ============================================================
+    function startSubtitleRotation() {
+      const subtitleEl = document.getElementById('rotatingSubtitle');
+      if (!subtitleEl) return;
+
+      const phrases = [
+        'Tu salud mental es nuestro<br>mejor negocio :)',
+        'Tu necesidad de aprobación<br>es nuestra métrica favorita.',
+        'Nosotros generamos tu odio <br>y ahora lo monetizamos.',
+        'La pantalla deforma lo que<br>sentís de vos mismo.',
+        'Llevas tiempo viendo esta pantalla,<br>deberías bloquear el celular.',
+        'Eran solo 5 segundos<br>¿Por qué llevas más tiempo acá?',
+        'Desbloqueste el celular para otra<br>cosa y ahora estás acá.'
+      ];
+
+      let index = 0;
+      setInterval(() => {
+        index = (index + 1) % phrases.length;
+        subtitleEl.style.opacity = '0';
+        setTimeout(() => {
+          subtitleEl.innerHTML = phrases[index];
+          subtitleEl.style.opacity = '1';
+        }, 380);
+      }, 15000);
+    }
+
+    // Diagnóstico oculto al tocar 5 veces seguidas el título "Recompensas" (también resetea puntos si hace falta)
+    let diagTaps = 0;
+    let diagTimer = null;
+    const rewardsTitleEl = document.getElementById('rewardsTitle');
+    if (rewardsTitleEl) {
+      rewardsTitleEl.addEventListener('click', () => {
+        diagTaps += 1;
+        clearTimeout(diagTimer);
+        diagTimer = setTimeout(() => { diagTaps = 0; }, 2200);
+        if (diagTaps >= 5) {
+          diagTaps = 0;
+          const lines = [
+            `URL: ${window.location.href}`,
+            `Logo: ${mediaStatusLog.logo}`,
+            `Fondo: ${mediaStatusLog.fondo}`,
+            `Transición WebM: ${mediaStatusLog.transicionWebm}`,
+            `Ícono App: ${mediaStatusLog.iconoApp}`,
+            ...MERCH_ITEMS.map((m) => `#${m.id} (${m.name}): ${mediaStatusLog.premios[m.id] || 'Pendiente'}`)
+          ];
+          redeemConfirmView.classList.add('hidden');
+          redeemResultView.classList.remove('hidden');
+          redeemDownloadBtn.classList.add('hidden');
+          redeemIconWrap.innerHTML = '<span class="font-extrabold text-sm">INFO</span>';
+          redeemResultTitle.textContent = 'Estado de archivos';
+          redeemResultTitle.className = 'font-extrabold text-lg text-[#0D0D0D] mb-2';
+          redeemResultMsg.innerHTML = `<div class="text-left text-[11px] font-mono bg-gray-100 p-3 rounded-xl max-h-48 overflow-y-auto whitespace-pre-wrap">${lines.join('\n')}</div>`;
+          redeemModal.classList.remove('hidden');
+        }
+      });
+    }
+
+    // ============================================================
+    // 12. ÍCONO DE APP, FAVICON, PWA Y DETECCIÓN DE QR (?instalar=1)
+    // ============================================================
+    function resolveSafeUrl(relativePath, fallback = '') {
+      try {
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+          return new URL(relativePath, window.location.href).href;
+        }
+      } catch (_) {}
+      return fallback || relativePath;
+    }
+
+    async function initPWAAndQRInstall() {
+      try {
+        const iconUrl = resolveSafeUrl(ARCHIVO_ICONO_APP, 'icon.png');
+        mediaStatusLog.iconoApp = `OK (${ARCHIVO_ICONO_APP})`;
+
+        const baseUrl = resolveSafeUrl('./', './');
+        const cleanStartUrl = baseUrl;
+
+        const manifest = {
+          name: 'Dislike',
+          short_name: 'Dislike',
+          description: 'Tu salud mental es nuestro mejor negocio :)',
+          start_url: cleanStartUrl,
+          scope: baseUrl,
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#f6dcf0',
+          theme_color: '#E02871',
+          icons: [
+            {
+              src: iconUrl,
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any'
+            },
+            {
+              src: iconUrl,
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any'
+            }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], {
+          type: 'application/manifest+json'
+        });
+        const manifestLink = document.getElementById('pwaManifestLink');
+        if (manifestLink) {
+          manifestLink.href = URL.createObjectURL(manifestBlob);
+        }
+
+        if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      } catch (err) {
+        console.warn('PWA:', err);
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const wantsInstall = params.get('instalar') === '1';
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+      if (!wantsInstall || isStandalone) return;
+
+      const banner = document.getElementById('installQrBanner');
+      const desc = document.getElementById('installQrDesc');
+      const triggerBtn = document.getElementById('triggerInstallBtn');
+      const closeBtn = document.getElementById('closeInstallBannerBtn');
+      let deferredPrompt = null;
+
+      closeBtn.addEventListener('click', () => {
+        banner.classList.add('hidden');
+      });
+
+      const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+
+      if (isIOS) {
+        desc.innerHTML = 'Tocá el botón <strong>Compartir</strong> abajo y elegí <strong>"Agregar a inicio"</strong>.';
+        triggerBtn.textContent = 'Entendido';
+        triggerBtn.addEventListener('click', () => banner.classList.add('hidden'));
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.remove('hidden');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          triggerBtn.textContent = 'Instalar App ahora';
+        });
+
+        triggerBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            banner.classList.add('hidden');
+          } else {
+            desc.innerHTML = 'Abrí el menú <strong>⋮</strong> de Chrome arriba a la derecha y tocá <strong>"Instalar aplicación"</strong>.';
+            triggerBtn.textContent = 'Entendido';
+            triggerBtn.onclick = () => banner.classList.add('hidden');
+          }
+        });
+      }
+    }
+
+    initCustomMedia();
+    initPWAAndQRInstall();
+    updatePointsUI();
+    renderMerch();
+    startSubtitleRotation();
+  </script>
+</body>
+</html>
